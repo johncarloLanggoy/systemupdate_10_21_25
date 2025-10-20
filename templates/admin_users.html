@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='logo.png') }}">
+<title>Admin - Customer Management</title>
+<style>
+    /* ===== Reset & Base ===== */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f9fafb;
+        color: #333;
+        padding: 40px;
+    }
+
+    /* ===== Back Button ===== */
+    .back-btn {
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 10px 16px;
+        background-color: #2980b9;
+        color: #fff;
+        text-decoration: none;
+        border-radius: 6px;
+        font-weight: 600;
+        box-shadow: 2px 2px 8px rgba(0,0,0,0.2);
+        transition: background-color 0.3s ease, transform 0.2s ease;
+        z-index: 1000;
+    }
+    .back-btn:hover {
+        background-color: #1c5980;
+        transform: scale(1.05);
+    }
+
+    h1 {
+        margin-bottom: 20px;
+        color: #2c3e50;
+    }
+
+    /* ===== Search Bar ===== */
+    .search-container {
+        margin-bottom: 20px;
+    }
+    #searchInput {
+        width: 500px;
+        padding: 10px 12px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 1rem;
+        transition: border-color 0.3s ease;
+    }
+    #searchInput:focus {
+        border-color: #2980b9;
+        outline: none;
+    }
+
+    /* ===== Table ===== */
+    table {
+        width: 100%;
+        max-width: 1300px;
+        border-collapse: collapse;
+        background-color: #fff;
+        border-radius: 6px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    th, td {
+        padding: 12px 15px;
+        text-align: left;
+    }
+    th {
+        background-color: #34495e;
+        color: #ecf0f1;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    tr:nth-child(even) { background-color: #f2f6fc; }
+    tr:hover { background-color: #d6e4f0; }
+
+    .center-container {
+    text-align: center;
+    }
+
+    table {
+        margin: 0 auto; /* center horizontally */
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 768px) {
+        table, #searchInput {
+            width: 100%;
+        }
+        .back-btn { top: 15px; left: 15px; padding: 8px 12px; }
+    }
+</style>
+</head>
+<body>
+
+<!-- Back Button -->
+<a href="{{ url_for('inventory') }}" class="back-btn">&larr; Back</a>
+
+<!-- Wrap H1 and Table in a container -->
+<div class="center-container">
+    <h1>Customer Management</h1>
+
+    <!-- Search Bar -->
+    <div class="search-container">
+        <input type="text" id="searchInput" placeholder="Search customers..." />
+    </div>
+
+    <!-- Customers Table -->
+    <table id="usersTable">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Created At</th>
+                <th>Last Login</th>
+                <th>Last Logout</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <td>{{ user.id }}</td>
+                <td>{{ user.username }}</td>
+                <td>{{ user.email or 'N/A' }}</td>
+                <td>{{ user.phone or 'N/A' }}</td>
+                <td>{{ user.created_at }}</td>
+                <td>{{ user.last_login or 'Never' }}</td>
+                <td>{{ user.last_logout or 'Never' }}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('delete_user', user_id=user.id) }}" style="display:inline;">
+                        <button type="submit" onclick="return confirm('Delete {{ user.username }}?')">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="8">No customers found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- ===== Search Filter Script ===== -->
+<script>
+    const searchInput = document.getElementById('searchInput');
+    const usersTable = document.getElementById('usersTable').getElementsByTagName('tbody')[0];
+
+    searchInput.addEventListener('keyup', function() {
+        const filter = this.value.toLowerCase();
+        const rows = usersTable.getElementsByTagName('tr');
+        let visibleCount = 0;
+
+        for (let i = 0; i < rows.length; i++) {
+            const usernameCell = rows[i].getElementsByTagName('td')[1];
+            if (usernameCell) {
+                const txtValue = usernameCell.textContent || usernameCell.innerText;
+                if (txtValue.toLowerCase().includes(filter)) {
+                    rows[i].style.display = '';
+                    visibleCount++;
+                } else {
+                    rows[i].style.display = 'none';
+                }
+            }
+        }
+
+        // Show message if no results
+        if (visibleCount === 0) {
+            if (!document.getElementById('noResultRow')) {
+                const tr = document.createElement('tr');
+                tr.id = 'noResultRow';
+                tr.innerHTML = `<td colspan="3" style="text-align:center;">No matching customers found.</td>`;
+                usersTable.appendChild(tr);
+            }
+        } else {
+            const noResultRow = document.getElementById('noResultRow');
+            if (noResultRow) noResultRow.remove();
+        }
+    });
+</script>
+
+</body>
+</html>
